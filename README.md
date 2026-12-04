@@ -2,7 +2,8 @@
 
 一个供通用 Agent 使用的医疗资料归档 Skill：协助用户从医院公众号、小程序或网页收集本人或获授权管理的报告、发票和病历，保留原件，并整理数字化结果。
 
-**Skill 文件：** [`.agents\skills\medical-record-archive\SKILL.md`](.agents/skills/medical-record-archive/SKILL.md)
+**Skill 文件：** [`.agents/skills/medical-record-archive/SKILL.md`](.agents/skills/medical-record-archive/SKILL.md)
+**离线 HTML 模板：** [`.agents/skills/medical-record-archive/assets/archive-template.html`](.agents/skills/medical-record-archive/assets/archive-template.html)
 
 ## 如何使用
 
@@ -27,4 +28,4 @@
 
 使用支持相应操作的 Agent 时，预期保留原件，按人员、时间、医院归档，另存带来源和待核对项的提取结果，并生成包含内嵌 JSON 的离线交互式 HTML。原件通常在 HTML 旁的目录中，因此需要一起保存或复制；SQLite 可作为可选的本地索引。
 
-本仓库目前只提供 Skill 指令，**尚未提供设备控制、OCR、SQLite 或 HTML 生成程序**，也未保证兼容每个产品的具体导入机制。实际执行能力取决于所用 Agent 和本地环境。
+本仓库提供中文版 Skill 指令及离线表格 HTML 模板（支持类 Excel 列筛选、排序、实时发票汇总统计、新窗口打开原件与本地 CSV 导出），**尚未内置设备控制、OCR 或 SQLite 生成程序**，实际采集与提取能力取决于所用 Agent 和本地环境。

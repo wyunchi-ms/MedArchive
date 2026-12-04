@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:;" />
+  <title>医疗资料档案</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --border: #d8dee4;
+      --border-light: #eaeef2;
+      --text: #1f2328;
+      --muted: #656d76;
+      --accent: #0969da;
+      --accent-soft: #ddf4ff;
+      --hover: #f3f6f9;
+      --subtotal-bg: #f8fafc;
+      --total-bg: #eef4fb;
+      --tag-bg: #fff8c5;
+      --tag-text: #7d4e00;
+      --ocr-bg: #ffebe9;
+      --ocr-text: #9a241d;
+      --ok-bg: #dafbe1;
+      --ok-text: #116329;
+      --shadow: 0 8px 24px rgba(31, 35, 40, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 24px 48px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1440px; margin: 0 auto; }
+
+    /* Compact top bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .topbar h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .summary-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .pill strong { color: var(--text); font-weight: 600; }
+
+    /* Section cards */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 20px;
+      overflow: visible;
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .section-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .count-badge {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border-light);
+      border-radius: 999px;
+      padding: 1px 8px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .search-input {
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      min-width: 200px;
+      color: var(--text);
+      background: var(--surface);
+    }
+    .search-input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+    .btn {
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn:hover { background: var(--hover); }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover { opacity: 0.92; background: var(--accent); }
+    .btn-sm { height: 26px; padding: 0 8px; font-size: 12px; }
+
+    /* Active filter chips */
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: #fafbfc;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .filter-chips:empty { display: none; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .chip button {
+      border: none;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      padding: 0;
+    }
+
+    /* Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #f6f8fa;
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      user-select: none;
+    }
+    th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .th-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+    }
+    th.num .th-inner { justify-content: flex-end; }
+    .th-label {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .th-label:hover { color: var(--accent); }
+    .sort-ind { font-size: 10px; color: var(--accent); min-width: 10px; }
+    .filter-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 4px;
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 2px;
+    }
+    .filter-btn:hover { background: var(--border-light); color: var(--text); }
+    .filter-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #9ecbff;
+    }
+
+    tbody td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: top;
+    }
+    tbody tr.data-row:hover { background: var(--hover); }
+    tfoot td {
+      padding: 9px 10px;
+      border-top: 1px solid var(--border);
+      font-weight: 600;
+    }
+    tr.subtotal-row td { background: var(--subtotal-bg); border-top: 1px solid var(--border-light); }
+    tr.total-row td { background: var(--total-bg); border-top: 2px solid var(--border); }
+
+    .doc-title { font-weight: 600; color: var(--text); }
+    .doc-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .badge-text { background: var(--tag-bg); color: var(--tag-text); }
+    .badge-ocr { background: var(--ocr-bg); color: var(--ocr-text); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .file-links { display: flex; flex-direction: column; gap: 3px; white-space: nowrap; }
+    .file-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .file-link:hover { text-decoration: underline; }
+    .file-link.alt { font-size: 12px; color: var(--muted); font-weight: 400; }
+
+    /* Expandable text row */
+    tr.detail-row td {
+      background: #fafbfc;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-box {
+      max-height: 360px;
+      overflow: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .empty-row td {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px;
+    }
+
+    /* Excel AutoFilter Popover */
+    .filter-popover {
+      position: fixed;
+      z-index: 1000;
+      width: 268px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 10px;
+      font-size: 13px;
+    }
+    .fp-section {
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .fp-sort { display: flex; gap: 6px; }
+    .fp-sort .btn { flex: 1; justify-content: center; }
+    .fp-range {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .fp-range input {
+      width: 100%;
+      height: 28px;
+      padding: 0 6px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 12px;
+    }
+    .fp-search {
+      width: 100%;
+      height: 28px;
+      padding: 0 8px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .fp-quick {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .fp-quick a {
+      color: var(--accent);
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .fp-list {
+      max-height: 210px;
+      overflow-y: auto;
+      border: 1px solid var(--border-light);
+      border-radius: 5px;
+      padding: 4px;
+      background: #fafbfc;
+    }
+    .fp-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .fp-item:hover { background: var(--hover); }
+    .fp-item span.fp-val {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .fp-item span.fp-cnt { color: var(--muted); font-size: 11px; }
+    .fp-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1>医疗资料档案</h1>
+      <div class="summary-pills" id="summary-pills"></div>
+    </div>
+
+    <div id="invoice-section" class="section" hidden>
+      <div class="section-head">
+        <h2 class="section-title">
+          电子票据费用统计
+          <span class="count-badge" id="invoice-count">0 张</span>
+        </h2>
+        <div class="toolbar">
+          <input type="search" class="search-input" id="invoice-search" placeholder="搜索票据、医院、费用分类..." />
+          <button type="button" class="btn" id="invoice-reset">重置筛选</button>
+          <button type="button" class="btn" id="invoice-csv">导出 CSV</button>
+        </div>
+      </div>
+      <div class="filter-chips" id="invoice-chips"></div>
+      <div class="table-wrap">
+        <table id="invoice-table">
+          <thead></thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div id="docs-section" class="section">
+      <div class="section-head">
+        <h2 class="section-title">
+          全部归档文档
+          <span class="count-badge" id="docs-count">0 份</span>
+        </h2>
+        <div class="toolbar">
+          <input type="search" class="search-input" id="docs-search" placeholder="全文检索日期、医院、标题、正文..." />
+          <button type="button" class="btn" id="docs-reset">重置筛选</button>
+          <button type="button" class="btn" id="docs-csv">导出 CSV</button>
+        </div>
+      </div>
+      <div class="filter-chips" id="docs-chips"></div>
+      <div class="table-wrap">
+        <table id="docs-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="missing-section" class="section" hidden>
+      <div class="section-head">
+        <h2 class="section-title">
+          待补采 / 已跳过记录
+          <span class="count-badge" id="missing-count">0 条</span>
+        </h2>
+        <div class="toolbar">
+          <input type="search" class="search-input" id="missing-search" placeholder="搜索医院、说明、原因..." />
+          <button type="button" class="btn" id="missing-reset">重置筛选</button>
+        </div>
+      </div>
+      <div class="filter-chips" id="missing-chips"></div>
+      <div class="table-wrap">
+        <table id="missing-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script id="medarchive-data" type="application/json">__MEDARCHIVE_DATA__</script>
+  <script>
+    (function () {
+      'use strict';
+
+      const rawEl = document.getElementById('medarchive-data');
+      let DATA = { records: [], missing_records: [] };
+      try {
+        DATA = JSON.parse(rawEl.textContent || '{}');
+      } catch (err) {
+        console.error('Failed to parse embedded archive data', err);
+      }
+
+      const rawRecords = Array.isArray(DATA.records)
+        ? DATA.records
+        : Array.isArray(DATA.documents)
+          ? DATA.documents
+          : [];
+      const rawMissing = Array.isArray(DATA.missing_records) ? DATA.missing_records : [];
+
+      function safeRelHref(p) {
+        if (typeof p !== 'string') return '';
+        const cleaned = p.replace(/\\/g, '/').trim();
+        if (!cleaned || /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(cleaned) || cleaned.startsWith('//')) {
+          return '';
+        }
+        return cleaned.split('/').map(encodeURIComponent).join('/');
+      }
+
+      function fmtMoney(v) {
+        const n = Number(v);
+        if (!Number.isFinite(n)) return '—';
+        return '¥' + n.toFixed(2);
+      }
+
+      function toNum(v) {
+        const n = Number(v);
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function formatMethod(r) {
+        const m = r.extraction_method || '';
+        const review = Array.isArray(r.needs_review) && r.needs_review.length > 0;
+        if (m === 'local-ocr') return review ? '本地 OCR · 待核对' : '本地 OCR';
+        if (m === 'local-text') return review ? 'PDF 文本 · 待核对' : 'PDF 文本';
+        if (m === 'manual') return '人工录入';
+        return m || '未知';
+      }
+
+      function formatFeeCategories(fc) {
+        if (!fc) return '—';
+        if (Array.isArray(fc)) {
+          return fc.map(function (item) {
+            if (typeof item === 'string') return item;
+            if (item && item.name != null) return item.name + ' ' + fmtMoney(item.amount);
+            return '';
+          }).filter(Boolean).join('，') || '—';
+        }
+        if (typeof fc === 'object') {
+          return Object.keys(fc).map(function (k) {
+            return k + ' ' + fmtMoney(fc[k]);
+          }).join('，') || '—';
+        }
+        return String(fc);
+      }
+
+      function fullTextOf(r) {
+        if (!Array.isArray(r.pages)) return '';
+        return r.pages.map(function (p) {
+          const header = '--- 第 ' + (p.page || 1) + ' 页 (' + (p.method || r.extraction_method || '') + ') ---';
+          return header + '\n' + (p.text || '');
+        }).join('\n\n');
+      }
+
+      // Normalize records
+      const docs = rawRecords.map(function (r, idx) {
+        const date = r.archive_date || r.visit_date || r.exam_date || r.report_date || '';
+        const category = r.category || r.document_type || '其他';
+        const person = r.person || r.person_label || '';
+        const text = fullTextOf(r);
+        return {
+          _idx: idx,
+          document_id: r.document_id || ('doc-' + idx),
+          date: date,
+          person: person,
+          hospital: r.hospital || '',
+          category: category,
+          title: r.title || r.document_id || '',
+          pages_count: Array.isArray(r.pages) ? r.pages.length : 0,
+          sha256: r.sha256 || '',
+          method_label: formatMethod(r),
+          extraction_method: r.extraction_method || '',
+          original_path: r.original_path || '',
+          alternatives: Array.isArray(r.alternatives) ? r.alternatives : [],
+          needs_review: Array.isArray(r.needs_review) ? r.needs_review : [],
+          fields: r.fields || {},
+          full_text: text,
+          _search: [date, person, r.hospital || '', category, r.title || '', text].join('\n').toLowerCase()
+        };
+      });
+
+      const invoices = docs.filter(function (d) {
+        return d.category === '电子票据' || d.category === 'invoice' || (d.fields && d.fields.total_amount != null);
+      }).map(function (d) {
+        const f = d.fields || {};
+        const feeText = formatFeeCategories(f.fee_categories);
+        return {
+          date: d.date,
+          person: d.person,
+          hospital: d.hospital,
+          title: d.title,
+          fee_text: feeText,
+          total_amount: toNum(f.total_amount),
+          medical_insurance_fund: toNum(f.medical_insurance_fund),
+          personal_account_pay: toNum(f.personal_account_pay),
+          personal_cash_pay: toNum(f.personal_cash_pay),
+          amount_verified: f.amount_verified !== false,
+          original_path: d.original_path,
+          _search: [d.date, d.person, d.hospital, d.title, feeText].join('\n').toLowerCase()
+        };
+      });
+
+      const missingRows = rawMissing.map(function (m) {
+        return {
+          record_date: m.record_date || '',
+          person: m.person || '',
+          hospital: m.hospital || '',
+          category: m.category || '',
+          description: m.description || '',
+          reference_amount: m.reference_amount != null ? Number(m.reference_amount) : null,
+          reason: m.reason || '',
+          status: m.status || 'skipped',
+          _search: [m.record_date || '', m.hospital || '', m.category || '', m.description || '', m.reason || ''].join('\n').toLowerCase()
+        };
+      });
+
+      // Summary pills
+      const pillsEl = document.getElementById('summary-pills');
+      function addPill(label, val) {
+        const s = document.createElement('span');
+        s.className = 'pill';
+        s.appendChild(document.createTextNode(label + ' '));
+        const st = document.createElement('strong');
+        st.textContent = val;
+        s.appendChild(st);
+        pillsEl.appendChild(s);
+      }
+      const persons = Array.from(new Set(docs.map(function (d) { return d.person; }).filter(Boolean)));
+      if (persons.length > 0) addPill('归档人', persons.join('、'));
+      addPill('文档', docs.length + ' 份');
+      if (invoices.length > 0) {
+        const grand = invoices.reduce(function (acc, x) { return acc + x.total_amount; }, 0);
+        addPill('票据', invoices.length + ' 张 · ' + fmtMoney(grand));
+      }
+      if (missingRows.length > 0) addPill('待补采', missingRows.length + ' 条');
+
+      // Active popover singleton
+      let activePopover = null;
+      function closePopover() {
+        if (activePopover) {
+          activePopover.remove();
+          activePopover = null;
+        }
+      }
+      document.addEventListener('click', function (e) {
+        if (activePopover && !activePopover.contains(e.target) && !e.target.closest('.filter-btn')) {
+          closePopover();
+        }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closePopover();
+      });
+
+      function createNewTabLink(href, text, extraClass) {
+        const a = document.createElement('a');
+        a.className = 'file-link' + (extraClass ? ' ' + extraClass : '');
+        a.href = href;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = text;
+        return a;
+      }
+
+      function downloadCsv(filename, columns, rows) {
+        function esc(v) {
+          const s = v == null ? '' : String(v);
+          return '"' + s.replace(/"/g, '""') + '"';
+        }
+        const lines = [];
+        lines.push(columns.map(function (c) { return esc(c.label); }).join(','));
+        rows.forEach(function (r) {
+          lines.push(columns.map(function (c) {
+            const val = c.csvValue ? c.csvValue(r) : r[c.key];
+            return esc(val);
+          }).join(','));
+        });
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      // Excel-like interactive table controller
+      function ExcelTable(opts) {
+        this.table = document.getElementById(opts.tableId);
+        this.thead = this.table.querySelector('thead');
+        this.tbody = this.table.querySelector('tbody');
+        this.tfoot = this.table.querySelector('tfoot');
+        this.chipsEl = document.getElementById(opts.chipsId);
+        this.countEl = document.getElementById(opts.countId);
+        this.countUnit = opts.countUnit || '条';
+        this.searchInput = document.getElementById(opts.searchId);
+        this.resetBtn = document.getElementById(opts.resetId);
+        this.csvBtn = opts.csvId ? document.getElementById(opts.csvId) : null;
+        this.csvName = opts.csvName || 'export.csv';
+        this.columns = opts.columns;
+        this.rows = opts.rows;
+        this.renderFooter = opts.renderFooter || null;
+        this.expandable = Boolean(opts.expandable);
+
+        this.searchText = '';
+        this.sortKey = opts.defaultSortKey || null;
+        this.sortDir = opts.defaultSortDir || 'desc';
+        this.filters = {}; // colKey -> { values: Set|null, min: string, max: string }
+        this.expandedIds = new Set();
+        this.filteredRows = [];
+
+        const self = this;
+        if (this.searchInput) {
+          this.searchInput.addEventListener('input', function () {
+            self.searchText = self.searchInput.value.trim().toLowerCase();
+            self.render();
+          });
+        }
+        if (this.resetBtn) {
+          this.resetBtn.addEventListener('click', function () {
+            self.searchText = '';
+            if (self.searchInput) self.searchInput.value = '';
+            self.filters = {};
+            closePopover();
+            self.render();
+          });
+        }
+        if (this.csvBtn) {
+          this.csvBtn.addEventListener('click', function () {
+            const exportCols = self.columns.filter(function (c) { return !c.noCsv; });
+            downloadCsv(self.csvName, exportCols, self.filteredRows);
+          });
+        }
+        this.render();
+      }
+
+      ExcelTable.prototype.isFilterActive = function (key) {
+        const f = this.filters[key];
+        if (!f) return false;
+        return Boolean((f.values && f.values.size >= 0) || f.min || f.max);
+      };
+
+      ExcelTable.prototype.getFiltered = function (excludeColKey) {
+        const self = this;
+        return this.rows.filter(function (row) {
+          if (self.searchText && row._search.indexOf(self.searchText) === -1) return false;
+          for (let i = 0; i < self.columns.length; i++) {
+            const col = self.columns[i];
+            if (col.key === excludeColKey) continue;
+            const f = self.filters[col.key];
+            if (!f) continue;
+            const val = row[col.key];
+            const strVal = val == null ? '' : String(val);
+            if (f.values) {
+              if (!f.values.has(strVal)) return false;
+            }
+            if (col.type === 'date') {
+              if (f.min && strVal < f.min) return false;
+              if (f.max && strVal > f.max) return false;
+            } else if (col.type === 'number') {
+              const numVal = Number(val);
+              if (f.min !== '' && f.min != null && (!Number.isFinite(numVal) || numVal < Number(f.min))) return false;
+              if (f.max !== '' && f.max != null && (!Number.isFinite(numVal) || numVal > Number(f.max))) return false;
+            }
+          }
+          return true;
+        });
+      };
+
+      ExcelTable.prototype.openFilterPopover = function (col, anchorBtn) {
+        closePopover();
+        const self = this;
+        const pop = document.createElement('div');
+        pop.className = 'filter-popover';
+
+        // Sort section
+        const sortSec = document.createElement('div');
+        sortSec.className = 'fp-section';
+        const sortRow = document.createElement('div');
+        sortRow.className = 'fp-sort';
+        const ascBtn = document.createElement('button');
+        ascBtn.type = 'button';
+        ascBtn.className = 'btn btn-sm';
+        ascBtn.textContent = col.type === 'date' ? '最早 → 最新 ↑' : col.type === 'number' ? '从小到大 ↑' : '升序 ↑';
+        ascBtn.addEventListener('click', function () {
+          self.sortKey = col.key;
+          self.sortDir = 'asc';
+          closePopover();
+          self.render();
+        });
+        const descBtn = document.createElement('button');
+        descBtn.type = 'button';
+        descBtn.className = 'btn btn-sm';
+        descBtn.textContent = col.type === 'date' ? '最新 → 最早 ↓' : col.type === 'number' ? '从大到小 ↓' : '降序 ↓';
+        descBtn.addEventListener('click', function () {
+          self.sortKey = col.key;
+          self.sortDir = 'desc';
+          closePopover();
+          self.render();
+        });
+        sortRow.appendChild(ascBtn);
+        sortRow.appendChild(descBtn);
+        sortSec.appendChild(sortRow);
+
+        // Optional date or number range inputs
+        const existing = this.filters[col.key] || { values: null, min: '', max: '' };
+        let minInput = null;
+        let maxInput = null;
+        if (col.type === 'date' || col.type === 'number') {
+          const rangeDiv = document.createElement('div');
+          rangeDiv.className = 'fp-range';
+          minInput = document.createElement('input');
+          maxInput = document.createElement('input');
+          if (col.type === 'date') {
+            minInput.type = 'date';
+            maxInput.type = 'date';
+          } else {
+            minInput.type = 'number';
+            minInput.step = '0.01';
+            minInput.placeholder = '最小金额';
+            maxInput.type = 'number';
+            maxInput.step = '0.01';
+            maxInput.placeholder = '最大金额';
+          }
+          minInput.value = existing.min || '';
+          maxInput.value = existing.max || '';
+          rangeDiv.appendChild(minInput);
+          rangeDiv.appendChild(maxInput);
+          sortSec.appendChild(rangeDiv);
+        }
+        pop.appendChild(sortSec);
+
+        // Distinct values list (Excel cascading counts from other active filters)
+        const baseRows = this.getFiltered(col.key);
+        const counts = new Map();
+        baseRows.forEach(function (r) {
+          const sv = r[col.key] == null ? '' : String(r[col.key]);
+          counts.set(sv, (counts.get(sv) || 0) + 1);
+        });
+        const allValues = Array.from(counts.keys()).sort(function (a, b) {
+          if (col.type === 'number') return Number(a) - Number(b);
+          if (col.type === 'date') return b.localeCompare(a);
+          return a.localeCompare(b, 'zh-CN');
+        });
+
+        const selected = existing.values ? new Set(existing.values) : new Set(allValues);
+
+        const searchEl = document.createElement('input');
+        searchEl.type = 'search';
+        searchEl.className = 'fp-search';
+        searchEl.placeholder = '筛选此列值...';
+        pop.appendChild(searchEl);
+
+        const quickDiv = document.createElement('div');
+        quickDiv.className = 'fp-quick';
+        const selAll = document.createElement('a');
+        selAll.textContent = '全选';
+        const selNone = document.createElement('a');
+        selNone.textContent = '清空';
+        quickDiv.appendChild(selAll);
+        quickDiv.appendChild(selNone);
+        pop.appendChild(quickDiv);
+
+        const listEl = document.createElement('div');
+        listEl.className = 'fp-list';
+        pop.appendChild(listEl);
+
+        function renderChecklist() {
+          const q = searchEl.value.trim().toLowerCase();
+          listEl.textContent = '';
+          allValues.forEach(function (val) {
+            const display = col.formatOption ? col.formatOption(val) : (val || '(空)');
+            if (q && display.toLowerCase().indexOf(q) === -1) return;
+            const lbl = document.createElement('label');
+            lbl.className = 'fp-item';
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = selected.has(val);
+            cb.addEventListener('change', function () {
+              if (cb.checked) selected.add(val);
+              else selected.delete(val);
+            });
+            const vSpan = document.createElement('span');
+            vSpan.className = 'fp-val';
+            vSpan.textContent = display;
+            vSpan.title = display;
+            const cSpan = document.createElement('span');
+            cSpan.className = 'fp-cnt';
+            cSpan.textContent = String(counts.get(val) || 0);
+            lbl.appendChild(cb);
+            lbl.appendChild(vSpan);
+            lbl.appendChild(cSpan);
+            listEl.appendChild(lbl);
+          });
+        }
+        renderChecklist();
+        searchEl.addEventListener('input', renderChecklist);
+        selAll.addEventListener('click', function () {
+          const q = searchEl.value.trim().toLowerCase();
+          allValues.forEach(function (val) {
+            const display = col.formatOption ? col.formatOption(val) : (val || '(空)');
+            if (!q || display.toLowerCase().indexOf(q) !== -1) selected.add(val);
+          });
+          renderChecklist();
+        });
+        selNone.addEventListener('click', function () {
+          selected.clear();
+          renderChecklist();
+        });
+
+        const actions = document.createElement('div');
+        actions.className = 'fp-actions';
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'btn btn-sm';
+        clearBtn.textContent = '清除此列';
+        clearBtn.addEventListener('click', function () {
+          delete self.filters[col.key];
+          closePopover();
+          self.render();
+        });
+        const applyBtn = document.createElement('button');
+        applyBtn.type = 'button';
+        applyBtn.className = 'btn btn-sm btn-primary';
+        applyBtn.textContent = '应用';
+        applyBtn.addEventListener('click', function () {
+          const minV = minInput ? minInput.value.trim() : '';
+          const maxV = maxInput ? maxInput.value.trim() : '';
+          const allChecked = selected.size === allValues.length && allValues.every(function (v) { return selected.has(v); });
+          if (allChecked && !minV && !maxV) {
+            delete self.filters[col.key];
+          } else {
+            self.filters[col.key] = {
+              values: allChecked ? null : new Set(selected),
+              min: minV,
+              max: maxV
+            };
+          }
+          closePopover();
+          self.render();
+        });
+        actions.appendChild(clearBtn);
+        actions.appendChild(applyBtn);
+        pop.appendChild(actions);
+
+        document.body.appendChild(pop);
+        const rect = anchorBtn.getBoundingClientRect();
+        const popWidth = 268;
+        let left = rect.left;
+        if (left + popWidth > window.innerWidth - 12) {
+          left = Math.max(12, window.innerWidth - popWidth - 12);
+        }
+        let top = rect.bottom + 4;
+        if (top + 380 > window.innerHeight) {
+          top = Math.max(12, window.innerHeight - 390);
+        }
+        pop.style.left = left + 'px';
+        pop.style.top = top + 'px';
+        activePopover = pop;
+        searchEl.focus();
+      };
+
+      ExcelTable.prototype.renderHeader = function () {
+        const self = this;
+        this.thead.textContent = '';
+        const tr = document.createElement('tr');
+        this.columns.forEach(function (col) {
+          const th = document.createElement('th');
+          if (col.type === 'number') th.className = 'num';
+          const inner = document.createElement('div');
+          inner.className = 'th-inner';
+
+          const labelSpan = document.createElement('span');
+          labelSpan.className = 'th-label';
+          labelSpan.textContent = col.label;
+          if (!col.noSort) {
+            const ind = document.createElement('span');
+            ind.className = 'sort-ind';
+            if (self.sortKey === col.key) ind.textContent = self.sortDir === 'asc' ? '▲' : '▼';
+            labelSpan.appendChild(ind);
+            labelSpan.addEventListener('click', function () {
+              if (self.sortKey === col.key) {
+                self.sortDir = self.sortDir === 'asc' ? 'desc' : 'asc';
+              } else {
+                self.sortKey = col.key;
+                self.sortDir = col.type === 'date' || col.type === 'number' ? 'desc' : 'asc';
+              }
+              self.render();
+            });
+          } else {
+            labelSpan.style.cursor = 'default';
+          }
+          inner.appendChild(labelSpan);
+
+          if (!col.noFilter) {
+            const fBtn = document.createElement('button');
+            fBtn.type = 'button';
+            fBtn.className = 'filter-btn' + (self.isFilterActive(col.key) ? ' active' : '');
+            fBtn.title = '筛选 ' + col.label;
+            fBtn.textContent = '▼';
+            fBtn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              self.openFilterPopover(col, fBtn);
+            });
+            inner.appendChild(fBtn);
+          }
+
+          th.appendChild(inner);
+          tr.appendChild(th);
+        });
+        this.thead.appendChild(tr);
+      };
+
+      ExcelTable.prototype.renderChips = function () {
+        const self = this;
+        this.chipsEl.textContent = '';
+        this.columns.forEach(function (col) {
+          const f = self.filters[col.key];
+          if (!f) return;
+          const parts = [];
+          if (f.values) {
+            const arr = Array.from(f.values).map(function (v) {
+              return col.formatOption ? col.formatOption(v) : (v || '(空)');
+            });
+            parts.push(arr.length <= 2 ? arr.join('、') : '已选 ' + arr.length + ' 项');
+          }
+          if (f.min || f.max) {
+            parts.push((f.min || '不限') + ' ~ ' + (f.max || '不限'));
+          }
+          if (!parts.length) return;
+          const chip = document.createElement('span');
+          chip.className = 'chip';
+          chip.appendChild(document.createTextNode(col.label + ': ' + parts.join(' | ')));
+          const x = document.createElement('button');
+          x.type = 'button';
+          x.textContent = '×';
+          x.title = '移除此筛选';
+          x.addEventListener('click', function () {
+            delete self.filters[col.key];
+            self.render();
+          });
+          chip.appendChild(x);
+          self.chipsEl.appendChild(chip);
+        });
+      };
+
+      ExcelTable.prototype.render = function () {
+        const self = this;
+        this.renderHeader();
+        this.renderChips();
+
+        const rows = this.getFiltered(null).slice();
+        if (this.sortKey) {
+          const col = this.columns.find(function (c) { return c.key === self.sortKey; });
+          const dir = this.sortDir === 'asc' ? 1 : -1;
+          rows.sort(function (a, b) {
+            const av = a[self.sortKey];
+            const bv = b[self.sortKey];
+            if (col && col.type === 'number') {
+              return (toNum(av) - toNum(bv)) * dir;
+            }
+            return String(av || '').localeCompare(String(bv || ''), 'zh-CN') * dir;
+          });
+        }
+        this.filteredRows = rows;
+        if (this.countEl) {
+          this.countEl.textContent = rows.length + ' / ' + this.rows.length + ' ' + this.countUnit;
+        }
+
+        this.tbody.textContent = '';
+        if (!rows.length) {
+          const tr = document.createElement('tr');
+          tr.className = 'empty-row';
+          const td = document.createElement('td');
+          td.colSpan = this.columns.length;
+          td.textContent = '无匹配记录';
+          tr.appendChild(td);
+          this.tbody.appendChild(tr);
+        } else {
+          rows.forEach(function (row) {
+            const tr = document.createElement('tr');
+            tr.className = 'data-row';
+            self.columns.forEach(function (col) {
+              const td = document.createElement('td');
+              if (col.type === 'number') td.className = 'num';
+              col.render(td, row, self);
+              tr.appendChild(td);
+            });
+            self.tbody.appendChild(tr);
+
+            if (self.expandable && self.expandedIds.has(row.document_id)) {
+              const dtr = document.createElement('tr');
+              dtr.className = 'detail-row';
+              const dtd = document.createElement('td');
+              dtd.colSpan = self.columns.length;
+              const box = document.createElement('div');
+              box.className = 'detail-box';
+              box.textContent = row.full_text || '（无提取文本）';
+              dtd.appendChild(box);
+              dtr.appendChild(dtd);
+              self.tbody.appendChild(dtr);
+            }
+          });
+        }
+
+        if (this.tfoot && this.renderFooter) {
+          this.tfoot.textContent = '';
+          this.renderFooter(this.tfoot, rows);
+        }
+      };
+
+      // 1. Invoice summary table
+      if (invoices.length > 0) {
+        document.getElementById('invoice-section').hidden = false;
+        new ExcelTable({
+          tableId: 'invoice-table',
+          chipsId: 'invoice-chips',
+          countId: 'invoice-count',
+          countUnit: '张',
+          searchId: 'invoice-search',
+          resetId: 'invoice-reset',
+          csvId: 'invoice-csv',
+          csvName: 'medical-invoices.csv',
+          defaultSortKey: 'date',
+          defaultSortDir: 'desc',
+          rows: invoices,
+          columns: [
+            { key: 'date', label: '日期', type: 'date', render: function (td, r) { td.textContent = r.date || '—'; } },
+            { key: 'hospital', label: '医院', type: 'text', render: function (td, r) { td.textContent = r.hospital || '—'; } },
+            { key: 'title', label: '票据', type: 'text', render: function (td, r) { td.textContent = r.title || '—'; } },
+            { key: 'fee_text', label: '费用分类明细', type: 'text', render: function (td, r) { td.textContent = r.fee_text; } },
+            { key: 'total_amount', label: '总金额', type: 'number', formatOption: fmtMoney, render: function (td, r) { td.textContent = fmtMoney(r.total_amount); } },
+            { key: 'medical_insurance_fund', label: '医保统筹', type: 'number', formatOption: fmtMoney, render: function (td, r) { td.textContent = fmtMoney(r.medical_insurance_fund); } },
+            { key: 'personal_account_pay', label: '医保个人账户', type: 'number', formatOption: fmtMoney, render: function (td, r) { td.textContent = fmtMoney(r.personal_account_pay); } },
+            { key: 'personal_cash_pay', label: '个人现金支付', type: 'number', formatOption: fmtMoney, render: function (td, r) { td.textContent = fmtMoney(r.personal_cash_pay); } },
+            {
+              key: 'original_path',
+              label: '原件',
+              noSort: true,
+              noFilter: true,
+              noCsv: true,
+              render: function (td, r) {
+                const href = safeRelHref(r.original_path);
+                if (href) td.appendChild(createNewTabLink(href, '原始 PDF'));
+                else td.textContent = '—';
+              }
+            }
+          ],
+          renderFooter: function (tfoot, visibleRows) {
+            if (!visibleRows.length) return;
+            const byHospital = new Map();
+            visibleRows.forEach(function (r) {
+              const h = r.hospital || '未标注医院';
+              if (!byHospital.has(h)) {
+                byHospital.set(h, { count: 0, total: 0, fund: 0, acct: 0, cash: 0 });
+              }
+              const g = byHospital.get(h);
+              g.count += 1;
+              g.total += r.total_amount;
+              g.fund += r.medical_insurance_fund;
+              g.acct += r.personal_account_pay;
+              g.cash += r.personal_cash_pay;
+            });
+
+            function appendSummaryRow(cls, label, g) {
+              const tr = document.createElement('tr');
+              tr.className = cls;
+              const labelTd = document.createElement('td');
+              labelTd.colSpan = 4;
+              labelTd.textContent = label + '（' + g.count + ' 张）';
+              tr.appendChild(labelTd);
+              [g.total, g.fund, g.acct, g.cash].forEach(function (v) {
+                const td = document.createElement('td');
+                td.className = 'num';
+                td.textContent = fmtMoney(v);
+                tr.appendChild(td);
+              });
+              tr.appendChild(document.createElement('td'));
+              tfoot.appendChild(tr);
+            }
+
+            if (byHospital.size > 1) {
+              byHospital.forEach(function (g, h) {
+                appendSummaryRow('subtotal-row', h + ' 小计', g);
+              });
+            }
+
+            const grand = visibleRows.reduce(function (acc, r) {
+              acc.count += 1;
+              acc.total += r.total_amount;
+              acc.fund += r.medical_insurance_fund;
+              acc.acct += r.personal_account_pay;
+              acc.cash += r.personal_cash_pay;
+              return acc;
+            }, { count: 0, total: 0, fund: 0, acct: 0, cash: 0 });
+            appendSummaryRow('total-row', '当前筛选合计', grand);
+          }
+        });
+      }
+
+      // 2. All archived documents table
+      const docColumns = [
+        { key: 'date', label: '日期', type: 'date', render: function (td, r) { td.textContent = r.date || '—'; } }
+      ];
+      if (persons.length > 1) {
+        docColumns.push({ key: 'person', label: '人员', type: 'text', render: function (td, r) { td.textContent = r.person || '—'; } });
+      }
+      docColumns.push(
+        { key: 'hospital', label: '医院', type: 'text', render: function (td, r) { td.textContent = r.hospital || '—'; } },
+        { key: 'category', label: '类型', type: 'text', render: function (td, r) { td.textContent = r.category || '—'; } },
+        {
+          key: 'title',
+          label: '文档',
+          type: 'text',
+          render: function (td, r) {
+            const titleDiv = document.createElement('div');
+            titleDiv.className = 'doc-title';
+            titleDiv.textContent = r.title;
+            td.appendChild(titleDiv);
+            const metaDiv = document.createElement('div');
+            metaDiv.className = 'doc-meta';
+            const parts = [];
+            if (r.pages_count) parts.push(r.pages_count + ' 页');
+            if (r.sha256) parts.push('SHA-256 ' + r.sha256.slice(0, 12) + '...');
+            metaDiv.textContent = parts.join(' · ');
+            td.appendChild(metaDiv);
+          }
+        },
+        {
+          key: 'method_label',
+          label: '提取方式',
+          type: 'text',
+          render: function (td, r) {
+            const sp = document.createElement('span');
+            sp.className = 'badge ' + (r.extraction_method === 'local-ocr' ? 'badge-ocr' : (r.needs_review.length ? 'badge-text' : 'badge-ok'));
+            sp.textContent = r.method_label;
+            td.appendChild(sp);
+          }
+        },
+        {
+          key: 'original_path',
+          label: '原件',
+          noSort: true,
+          noFilter: true,
+          noCsv: true,
+          render: function (td, r) {
+            const box = document.createElement('div');
+            box.className = 'file-links';
+            const href = safeRelHref(r.original_path);
+            if (href) box.appendChild(createNewTabLink(href, '原始 PDF'));
+            r.alternatives.forEach(function (alt) {
+              const ah = safeRelHref(alt.path);
+              if (ah) box.appendChild(createNewTabLink(ah, alt.description || '副本', 'alt'));
+            });
+            if (!box.childNodes.length) box.textContent = '—';
+            td.appendChild(box);
+          }
+        },
+        {
+          key: 'document_id',
+          label: '提取文字',
+          noSort: true,
+          noFilter: true,
+          noCsv: true,
+          render: function (td, r, tbl) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn btn-sm';
+            const open = tbl.expandedIds.has(r.document_id);
+            btn.textContent = open ? '收起文字' : '查看文字';
+            btn.addEventListener('click', function () {
+              if (tbl.expandedIds.has(r.document_id)) tbl.expandedIds.delete(r.document_id);
+              else tbl.expandedIds.add(r.document_id);
+              tbl.render();
+            });
+            td.appendChild(btn);
+          }
+        }
+      );
+
+      new ExcelTable({
+        tableId: 'docs-table',
+        chipsId: 'docs-chips',
+        countId: 'docs-count',
+        countUnit: '份',
+        searchId: 'docs-search',
+        resetId: 'docs-reset',
+        csvId: 'docs-csv',
+        csvName: 'medical-records.csv',
+        defaultSortKey: 'date',
+        defaultSortDir: 'desc',
+        expandable: true,
+        rows: docs,
+        columns: docColumns
+      });
+
+      // 3. Missing / skipped records table (only shown when non-empty)
+      if (missingRows.length > 0) {
+        document.getElementById('missing-section').hidden = false;
+        new ExcelTable({
+          tableId: 'missing-table',
+          chipsId: 'missing-chips',
+          countId: 'missing-count',
+          countUnit: '条',
+          searchId: 'missing-search',
+          resetId: 'missing-reset',
+          defaultSortKey: 'record_date',
+          defaultSortDir: 'desc',
+          rows: missingRows,
+          columns: [
+            { key: 'record_date', label: '日期', type: 'date', render: function (td, r) { td.textContent = r.record_date || '—'; } },
+            { key: 'hospital', label: '医院', type: 'text', render: function (td, r) { td.textContent = r.hospital || '—'; } },
+            { key: 'category', label: '类型', type: 'text', render: function (td, r) { td.textContent = r.category || '—'; } },
+            { key: 'description', label: '说明', type: 'text', render: function (td, r) { td.textContent = r.description || '—'; } },
+            { key: 'reference_amount', label: '参考金额', type: 'number', formatOption: fmtMoney, render: function (td, r) { td.textContent = r.reference_amount != null ? fmtMoney(r.reference_amount) : '—'; } },
+            { key: 'reason', label: '原因', type: 'text', render: function (td, r) { td.textContent = r.reason || '—'; } }
+          ]
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
