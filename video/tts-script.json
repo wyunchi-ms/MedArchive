@@ -1,0 +1,87 @@
+{
+  "video": {
+    "compositionId": "MedArchiveDemo",
+    "fps": 30,
+    "width": 1920,
+    "height": 1080,
+    "totalDurationSec": 121.9,
+    "transitionOverlapSec": 0.5,
+    "ttsModel": "Azure AI Services (tts-hd)",
+    "ttsVoice": "nova"
+  },
+  "usage": "配音 MP3 已生成至 video/public/audio/，执行 npm run build 即可直接渲染带完整女声配音的 1080p MP4。",
+  "scenes": [
+    {
+      "id": "scene-01",
+      "title": "痛点引入与产品定位",
+      "audioDurationSec": 13.824,
+      "durationSec": 14.67,
+      "audioFile": "public/audio/scene-01.mp3",
+      "narration": "每次看病后，报告、病历和发票总散落在各家医院的公众号和小程序里，复诊报销很难找。MedArchive 能帮你把它们自动归档到电脑，生成一份随时可查的离线医疗档案。"
+    },
+    {
+      "id": "scene-02",
+      "title": "多 Agent 通用适配",
+      "audioDurationSec": 3.528,
+      "durationSec": 4.4,
+      "audioFile": "public/audio/scene-02.mp3",
+      "narration": "支持 ChatGPT、WorkBuddy、豆包等主流 Agent，开箱即用。"
+    },
+    {
+      "id": "scene-03",
+      "title": "五步工作流全景",
+      "audioDurationSec": 9.864,
+      "durationSec": 10.83,
+      "audioFile": "public/audio/scene-03.mp3",
+      "narration": "全流程只需五步：连上手机、本人安全登录、把原件传到电脑、自动提炼核对，最后生成本地离线档案，全程清晰可控。"
+    },
+    {
+      "id": "scene-04",
+      "title": "步骤一：手机调试连接与环境准备",
+      "audioDurationSec": 10.56,
+      "durationSec": 11.5,
+      "audioFile": "public/audio/scene-04.mp3",
+      "narration": "第一步，在安卓或鸿蒙手机开启调试，连上电脑并点一次允许。确认连接后，选定你电脑上的本地文件夹，准备工作就完成了。"
+    },
+    {
+      "id": "scene-05",
+      "title": "步骤二：微信采集、安全接管与传到电脑",
+      "audioDurationSec": 19.32,
+      "durationSec": 20.33,
+      "audioFile": "public/audio/scene-05.mp3",
+      "narration": "第二步开始采集。进入医院公众号后，遇到登录、验证码或人脸识别，助手会暂停交由你本人完成。随后在浏览器里保存高清原件，自动从手机上传到电脑，按日期和医院分类放好；还没出的报告也会记在待补采清单里，不会漏掉。"
+    },
+    {
+      "id": "scene-06",
+      "title": "步骤三：自动整理重点与发票金额核对",
+      "audioDurationSec": 17.208,
+      "durationSec": 18.17,
+      "audioFile": "public/audio/scene-06.mp3",
+      "narration": "第三步整理与核对。原件传到电脑后，不管是电子报告还是照片，助手都会帮你提炼重点内容；发票会自动验算医保、个账和现金之和。如果有模糊或对不上的地方，会标黄提醒你对照原件核对，绝不乱改。"
+    },
+    {
+      "id": "scene-07",
+      "title": "结果展示一：离线多 Tab 就医时间轴",
+      "audioDurationSec": 17.64,
+      "durationSec": 18.67,
+      "audioFile": "public/audio/scene-07.mp3",
+      "narration": "最后会生成一个本地网页，断网也能双击打开。首页按时间和医院聚合每次看病的全部资料，不同类型用不同颜色一眼区分。上方还能按类型切换独立时间轴，点查看原件，就能在新窗口直接看原始文件。"
+    },
+    {
+      "id": "scene-08",
+      "title": "结果展示二：一键切换类 Excel 表格与发票统计",
+      "audioDurationSec": 16.392,
+      "durationSec": 17.33,
+      "audioFile": "public/audio/scene-08.mp3",
+      "narration": "复盘费用或报销时，点右上角就能切换到类 Excel 表格视图。每一列都支持多选筛选、区间过滤和排序；电子票据页还能按医院自动算出小计和总金额，并一键导出表格，方便直接用 Excel 对账。"
+    },
+    {
+      "id": "scene-09",
+      "title": "总结与快速开始",
+      "audioDurationSec": 8.496,
+      "durationSec": 10.0,
+      "audioFile": "public/audio/scene-09.mp3",
+      "narration": "开源免费，适配多种智能助手。复制一行安装命令，几分钟就能搭建属于自己的本地个人医疗档案。"
+    }
+  ]
+}

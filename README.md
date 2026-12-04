@@ -4,6 +4,13 @@
 
 - **Skill 指令文件**：[`.agents/skills/medical-record-archive/SKILL.md`](.agents/skills/medical-record-archive/SKILL.md)
 - **离线 HTML 模板**：[`.agents/skills/medical-record-archive/assets/archive-template.html`](.agents/skills/medical-record-archive/assets/archive-template.html)
+- **演示视频源码（Remotion）**：[`video/`](video/)
+
+## 演示视频
+
+https://github.com/user-attachments/assets/c722b3e9-e2c0-460d-adaa-c6451065d172
+
+> 2 分钟快速了解多 Agent 适配、从手机到电脑的整理流程，以及纯离线时间轴与类 Excel 表格效果（演示中均为虚构示例数据）。
 
 ---
 
